@@ -65,6 +65,7 @@ package com.techlab.articulo;
 //
 
 // Importamos Scanner para leer datos por consola.
+import java.util.ArrayList;
 import java.util.Scanner;
 
 // Importamos los menús que luego deberán completarse.
@@ -111,8 +112,16 @@ public class App {
         Repositorio<Articulo> repoArticulos = new Repositorio<>();
         Repositorio<Categoria> repoCategorias = new Repositorio<>();
 
+        Categoria catAlimentos = new Categoria(1, "Alimentos", "Productos alimenticios.");
+        Categoria catElectronica = new Categoria(2, "Electrónico", "Productos tecnológicos y electrónicos.");
+        Categoria catLimpieza = new Categoria(3, "Limpieza", "Artículos de limpieza del hogar.");
+
+        repoCategorias.agregar(catAlimentos);
+        repoCategorias.agregar(catElectronica);
+        repoCategorias.agregar(catLimpieza);
         // TODO:
         // Crear aquí los menús y pasarles lo que necesiten por constructor.
+
 
         MenuArticulos menuArticulos = new MenuArticulos(scanner, repoArticulos, repoCategorias);
         MenuCategorias menuCategorias = new MenuCategorias(scanner, repoCategorias, repoArticulos);
@@ -157,5 +166,7 @@ public class App {
 
         scanner.close();
     }
+
+
 
 }

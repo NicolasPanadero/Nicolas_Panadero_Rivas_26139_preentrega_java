@@ -2,6 +2,8 @@ package com.techlab.articulo.model;
 
 import com.techlab.articulo.interfaces.Identificable;
 
+import java.util.ArrayList;
+
 /**
  * CONSIGNA DE ESTA CLASE
  * ------------------------------------------------------------
@@ -78,4 +80,7 @@ public class Categoria implements Identificable {
                 ", nombre='" + nombre + '\'' +
                 ", descripcion=" + descripcion ;
     }
+
+
+
 }

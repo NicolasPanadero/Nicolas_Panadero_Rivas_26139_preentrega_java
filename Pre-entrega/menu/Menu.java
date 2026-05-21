@@ -1,5 +1,7 @@
 package com.techlab.articulo.menu;
 
+import com.techlab.articulo.interfaces.Calculable;
+
 import java.util.Scanner;
 
 /**

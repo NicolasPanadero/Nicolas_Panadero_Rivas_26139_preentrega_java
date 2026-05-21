@@ -5,6 +5,7 @@ import com.techlab.articulo.model.ArticuloAlimenticio;
 import com.techlab.articulo.model.ArticuloElectronico;
 import com.techlab.articulo.model.Categoria;
 import com.techlab.articulo.repository.Repositorio;
+import com.techlab.articulo.utils.Validaciones;
 
 import java.util.InputMismatchException;
 import java.util.Locale;
@@ -89,21 +90,6 @@ public class MenuArticulos extends Menu {
         System.out.println("0 - Volver");
     }
 
-    private double pedirPrecio() {
-        double precio = -1;
-        while (precio < 0) {
-            try {
-                System.out.print("Precio: ");
-                precio = scanner.nextDouble();
-                if (precio < 0) System.out.println("El precio no puede ser negativo.");
-            } catch (Exception e) {
-                System.out.println("Número inválido.");
-                scanner.next();
-            }
-        }
-        return precio;
-    }
-
     @Override
     public void ejecutar() {
         // TODO:
@@ -116,19 +102,19 @@ public class MenuArticulos extends Menu {
 
             switch (opcion) {
                 case 1:
-                    ingresarCategoria();
+                    ingresarArtículo();
                     break;
                 case 2:
-                    listarCategorias();
+                    listarArtículos();
                     break;
                 case 3:
-                    consultarCategorias();
+                    consultarArtículo();
                     break;
                 case 4:
-                    modificarCategoria();
+                    modificarArtículo();
                     break;
                 case 5:
-                    eliminarCategorias();
+                    eliminarArtículo();
                     break;
                 case 0:
                     System.out.println("\nVolviendo al menú principal\n");
@@ -144,60 +130,260 @@ public class MenuArticulos extends Menu {
             }
 
 
+    private void ingresarArtículo() {
+        if (repoCategorias.estaVacio()) {
+            System.out.println("Error: No se pueden crear artículos sin categorías previas.");
+            return;
+        }
 
 
-        switch (opcion) {
+        System.out.println("\nINGRESAR ARTÍCULO");
+        System.out.println("1 - Artículo alimenticio");
+        System.out.println("2 - Artículo electrónico");
 
-        case 1:
-            if (repoCategorias.estaVacio()) {
-                System.out.println("Error: No se pueden crear artículos sin categorías previas.");
-                break;
+        int tipo = -1;
+        do {
+            try {
+            System.out.print("Seleccione el tipo de artículo: ");
+            tipo = scanner.nextInt();
+            if (tipo != 1 && tipo != 2) {
+                System.out.println("Error: debe elegir 1 o 2.");
             }
+        } catch (Exception e) {
+            System.out.println("Error: Debe ingresar un número válido (1 o 2).");
+            scanner.next();
+            tipo = -1;
+        }
+        } while (tipo != 1 && tipo != 2);
 
-            System.out.println("\nIngrese nuevo Artículo:");
-            scanner.nextLine();
+        scanner.nextLine();
 
-            String nombre = "";
-            while (nombre.isEmpty()) {
-                System.out.print("Nombre del producto: ");
-                nombre = scanner.nextLine().trim();
+
+        String nombre = pedirNombreArticulo();
+
+        for (Articulo a : repoArticulos.listar()) {
+            if (a.getNombre().equalsIgnoreCase(nombre)) {
+                System.out.println("Error: Ya existe un artículo con ese nombre.");
+                return;
             }
+        }
 
-            double precio = pedirPrecio();
+        double precio = pedirPrecio();
 
-            System.out.print("Código de categoría: ");
-            int codCat = scanner.nextInt();
-            Categoria catEncontrada = repoCategorias.buscarPorCodigo(codCat);
+        Categoria catEncontrada = pedirCategoriaExistente();
 
-            if (catEncontrada == null) {
-                System.out.println("Categoría inexistente. Abortando...");
-                break;
+        int codigoAuto = 1;
+
+        if (!repoArticulos.estaVacio()) {
+            int maxId = 0;
+
+            for (Articulo a : repoArticulos.listar()) {
+                if (a.getCodigo() > maxId) {
+                    maxId = a.getCodigo();
+                }
             }
+            codigoAuto = maxId + 1;
+        }
 
-            System.out.println("Tipo de artículo: 1- Electrónico, 2- Alimenticio");
-            int tipo = scanner.nextInt();
-
-            Articulo nuevoArt = null;
-            int codigoAuto = repoArticulos.listar().size() + 1;
-
-            if (tipo == 1) {
-                System.out.print("Garantía (meses): ");
-                int meses = scanner.nextInt();
-                nuevoArt = new ArticuloElectronico(codigoAuto, nombre, precio, catEncontrada, meses);
-            } else if (tipo == 2) {
-                System.out.print("Días para vencimiento: ");
-                int dias = scanner.nextInt();
-                nuevoArt = new ArticuloAlimenticio(codigoAuto, nombre, precio, catEncontrada, dias);
-            }
+        Articulo nuevoArt;
+        if (tipo == 1) {
+            System.out.print("Ingrese los días para vencimiento: ");
+            int diasParaVencimiento = scanner.nextInt();
+            nuevoArt = new ArticuloAlimenticio(codigoAuto, nombre, precio, catEncontrada, diasParaVencimiento);
+        } else {
+            System.out.print("Ingrese la garantía en meses: ");
+            int garantiaMeses = scanner.nextInt();
+            nuevoArt = new ArticuloElectronico(codigoAuto, nombre, precio, catEncontrada, garantiaMeses);
+        }
 
 
-            if (nuevoArt != null) {
-                repoArticulos.agregar(nuevoArt);
-                System.out.println("Producto guardado");
-            }
-            break;
+        repoArticulos.agregar(nuevoArt);
+        System.out.println("\nArtículo '" + nombre + "' guardado correctamente.");
 
-        case 2:
+
 
     }
+    private void listarArtículos() {
+
+        System.out.println("\nListado de articulos:");
+        if (repoArticulos.estaVacio()) {
+            System.out.println("No hay articulos registrados.");
+        } else {
+            for (Articulo c : repoArticulos.listar()) {
+                System.out.println(c);
+                            }
+        }
+
+    }
+
+    private void consultarArtículo() {
+
+        if (repoArticulos.estaVacio()) {
+            System.out.println("No hay articulos registrados.");
+            return;
+        }
+        System.out.println("\nIngrese código de articulo a consultar:");
+
+        int cod = scanner.nextInt();
+        scanner.nextLine();
+
+        Articulo encontrado = repoArticulos.buscarPorCodigo(cod);
+        if (encontrado != null) {
+            System.out.println("Nombre: " + encontrado.getNombre() + " - Precio: " + encontrado.calcularPrecioFinal());
+        } else {
+            System.out.println("No se encontró ningun articulo con el código " + cod);
+        }
+
+
+    }
+
+    private void modificarArtículo() {
+
+        if (repoArticulos.estaVacio()) {
+            System.out.println("No hay articulos registrados.");
+            return;
+        }
+        System.out.println("\nIngrese código de articulo a modificar:");
+
+        int cod = scanner.nextInt();
+        scanner.nextLine();
+
+        Articulo encontrada = repoArticulos.buscarPorCodigo(cod);
+
+        if (encontrada == null) {
+            System.out.println("Error: El articulo no existe.");
+            return;
+        }
+
+        String nombre = pedirNombreArticulo();
+
+        for (Articulo c : repoArticulos.listar()) {
+            if (c.getNombre().equalsIgnoreCase(nombre) && c.getCodigo() != cod) {
+                System.out.println("Error: Ya existe otro articulo con ese nombre.");
+                return;
+            }
+        }
+        double precio = pedirPrecio();
+        Categoria nuevaCat = pedirCategoriaExistente();
+
+        encontrada.setNombre(nombre);
+        encontrada.setCategoria(nuevaCat);
+
+        if (encontrada instanceof ArticuloElectronico) {
+            ArticuloElectronico elect = (ArticuloElectronico) encontrada;
+            elect.setGarantiaMeses(pedirGarantia());
+        } else if (encontrada instanceof ArticuloAlimenticio) {
+            ArticuloAlimenticio alim = (ArticuloAlimenticio) encontrada;
+            alim.setDiasParaVencimiento(pedirDiasParaVencimiento());
+        }
+
+        System.out.println("¡Artículo modificado con éxito!");
+
+
+    }
+
+    private void eliminarArtículo() {
+
+        if (repoArticulos.estaVacio()) {
+            System.out.println("No hay articulos registrados.");
+            return;
+        }
+        System.out.println("\nIngrese código de articulo a eliminar:");
+
+        int cod = scanner.nextInt();
+        scanner.nextLine();
+
+        Articulo encontrado = repoArticulos.buscarPorCodigo(cod);
+
+        if (encontrado == null) {
+            System.out.println("Error: El artículo no existe.");
+            return;
+        }
+        repoArticulos.eliminar(encontrado);
+        System.out.println("Artículo eliminado con éxito.");
+
+    }
+
+    private String pedirNombreArticulo() {
+        String nombre;
+        do {
+            System.out.print("Nombre: ");
+            nombre = scanner.nextLine().trim();
+
+            if (!Validaciones.validarTextoNoVacio(nombre)) {
+                System.out.println("Error: El nombre no puede estar vacío. Por favor, intente de nuevo.");
+            }
+        } while (!Validaciones.validarTextoNoVacio(nombre));
+        return nombre;
+    }
+
+    private double pedirPrecio() {
+        double precio = -1;
+        while (precio < 0) {
+            try {
+                System.out.print("Precio: ");
+                precio = scanner.nextDouble();
+
+                if (!Validaciones.validarNoNegativo(precio)) {
+                    System.out.println("El precio no puede ser negativo.");
+                    precio = -1;
+                }
+            } catch (Exception e) {
+                System.out.println("Número inválido.");
+                scanner.next();
+            }
+        }
+        return precio;
+    }
+
+        private Categoria pedirCategoriaExistente() {
+        System.out.println("\n--- CATEGORÍAS DISPONIBLES ---");
+        for (Categoria c : repoCategorias.listar()) {
+            System.out.println("ID: " + c.getCodigo() + " - " + c.getNombre());
+        }
+
+        Categoria catEncontrada = null;
+        while (catEncontrada == null) {
+            System.out.print("Ingrese el código de la categoría para este artículo: ");
+            int codCat = scanner.nextInt();
+            catEncontrada = repoCategorias.buscarPorCodigo(codCat);
+            if (catEncontrada == null) {
+                System.out.println("Error: la categoría no existe. Intente de nuevo.");
+            }
+        }
+        return catEncontrada;
+    }
+
+    private int pedirGarantia() {
+        int garantia = -1;
+        while (garantia < 0) {
+            System.out.print("Ingrese la garantía en meses: ");
+            if (scanner.hasNextInt()) {
+                garantia = scanner.nextInt();
+                if (garantia < 0) System.out.println("Error: la garantía no puede ser negativa.");
+            } else {
+                System.out.println("Error: debe ingresar un número entero.");
+                scanner.next();
+            }
+        }
+        return garantia;
+    }
+
+    private int pedirDiasParaVencimiento() {
+        int dias = -1;
+        while (dias < 0) {
+            System.out.print("Ingrese los días para vencimiento: ");
+            if (scanner.hasNextInt()) {
+                dias = scanner.nextInt();
+                if (dias < 0) System.out.println("Error: los días no pueden ser negativos.");
+            } else {
+                System.out.println("Error: debe ingresar un número entero.");
+                scanner.next();
+            }
+        }
+        return dias;
+    }
+
+
+
 }

@@ -103,18 +103,8 @@ public abstract class Articulo implements Calculable, Identificable {
 
     @Override
     public String toString() {
-        // TODO:
-        // Mostrar todos los datos comunes del artículo.
-        // Sugerencia:
-        // incluir también tipo y precio final.
-
-        return "Artículo: " +
-                "código=" + codigo +
-                ", nombre='" + nombre + '\'' +
-                ", precio=" + precio +
-                ", categoria=" + categoria ;
-
-
+        return String.format("ID: %d | Tipo: %s | Nombre: %s | Precio Base: $%.2f | Categoría: %s",
+                codigo, getTipoArticulo(), nombre, precio, (categoria != null ? categoria.getNombre() : "Ninguna"));
     }
 
 

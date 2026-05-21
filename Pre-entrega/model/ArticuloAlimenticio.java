@@ -66,4 +66,14 @@ public class ArticuloAlimenticio extends Articulo implements Calculable, Identif
             return precioBase;
         }
     }
+
+    @Override
+    public String toString() {
+        return "Artículo Alimenticio -> ID: " + getCodigo() +
+                " | Nombre: " + getNombre() +
+                " | Precio Base: $" + getPrecio() +
+                " | Días para Vencimiento: " + diasParaVencimiento +
+                " | Categoría: " + getCategoria().getNombre() +
+                " | PRECIO FINAL: $" + calcularPrecioFinal();
+    }
 }

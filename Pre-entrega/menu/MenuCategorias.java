@@ -43,12 +43,14 @@ package com.techlab.articulo.menu;
  * - categoriaTieneArticulosAsociados(...)
  */
 
+import java.util.ArrayList;
 import java.util.Scanner;
 import com.techlab.articulo.model.Articulo;
 import com.techlab.articulo.model.Categoria;
 import com.techlab.articulo.repository.Repositorio;
 
 public class MenuCategorias extends Menu {
+
 
     private Repositorio<Categoria> repoCategorias;
     private Repositorio<Articulo> repoArticulos;
@@ -69,6 +71,8 @@ public class MenuCategorias extends Menu {
         System.out.println("5- Eliminar categoría");
         System.out.println("0- Volver");
     }
+
+
 
     @Override
     public void ejecutar() {
@@ -108,6 +112,8 @@ public class MenuCategorias extends Menu {
 
     // TODO:
     // Implementar todos los métodos del CRUD de categorías.
+
+
 
     private void ingresarCategoria() {
         System.out.println("\nNueva Categoría\n");
@@ -170,6 +176,8 @@ public class MenuCategorias extends Menu {
 
 
     }
+
+
 
     private void modificarCategoria() {
 
