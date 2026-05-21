@@ -112,13 +112,16 @@ public class App {
         Repositorio<Articulo> repoArticulos = new Repositorio<>();
         Repositorio<Categoria> repoCategorias = new Repositorio<>();
 
-        Categoria catAlimentos = new Categoria(1, "Alimentos", "Productos alimenticios.");
-        Categoria catElectronica = new Categoria(2, "Electrónico", "Productos tecnológicos y electrónicos.");
+        //CATEGORIAS PARA TESTING
+        Categoria catFrescos = new Categoria(1, "Frescos", "Productos alimenticios.");
+        Categoria catProcesados = new Categoria(2, "Procesados", "Productos alimenticios.");
         Categoria catLimpieza = new Categoria(3, "Limpieza", "Artículos de limpieza del hogar.");
+        Categoria catCuidadoPersonal = new Categoria(3, "Cuidado Personal", "Artículos de cuidado personal.");
 
-        repoCategorias.agregar(catAlimentos);
-        repoCategorias.agregar(catElectronica);
+        repoCategorias.agregar(catFrescos);
+        repoCategorias.agregar(catProcesados);
         repoCategorias.agregar(catLimpieza);
+        repoCategorias.agregar(catCuidadoPersonal);
         // TODO:
         // Crear aquí los menús y pasarles lo que necesiten por constructor.
 

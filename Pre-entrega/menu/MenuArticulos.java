@@ -185,6 +185,8 @@ public class MenuArticulos extends Menu {
             codigoAuto = maxId + 1;
         }
 
+
+        
         Articulo nuevoArt;
         if (tipo == 1) {
             System.out.print("Ingrese los días para vencimiento: ");

@@ -72,6 +72,7 @@ public class ArticuloAlimenticio extends Articulo implements Calculable, Identif
         return "Artículo Alimenticio -> ID: " + getCodigo() +
                 " | Nombre: " + getNombre() +
                 " | Precio Base: $" + getPrecio() +
+                " | Tipo Artículo: " + getTipoArticulo() +
                 " | Días para Vencimiento: " + diasParaVencimiento +
                 " | Categoría: " + getCategoria().getNombre() +
                 " | PRECIO FINAL: $" + calcularPrecioFinal();

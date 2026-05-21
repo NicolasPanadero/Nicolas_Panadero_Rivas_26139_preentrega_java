@@ -78,7 +78,8 @@ public class ArticuloElectronico extends Articulo implements Calculable, Identif
         return "Artículo Electrónico -> ID: " + getCodigo() +
                 " | Nombre: " + getNombre() +
                 " | Precio Base: $" + getPrecio() +
-                " | Garantía: " + garantiaMeses + " meses" +
+                " | Tipo Artículo: " + getTipoArticulo() +
+                " | Garantía: " + garantiaMeses + " mes/es" +
                 " | Categoría: " + getCategoria().getNombre() +
                 " | PRECIO FINAL: $" + calcularPrecioFinal();
     }
